@@ -64,25 +64,61 @@ The numbered scripts are retained as development history. Their filenames, inclu
 - **Tkinter** — desktop GUI experiments for selecting stops and viewing schedules.
 - **ZIP / CSV processing** — reading GTFS feed archives and their text tables.
 
+## New reusable pipeline
+
+A new, reusable processing module is available at `src/gtfs_pipeline.py`. Unlike the historical scripts, it separates target-route selection from shared-stop timetable extraction and makes route matching explicit.
+
+It currently:
+
+- supports exact route matching by default, or explicit prefix matching when variants should be included;
+- finds all stops used by trips on the target route;
+- retrieves timetable rows for every route serving those stops;
+- retains each trip's own weekly service flags instead of applying the first row's flags to every arrival;
+- uses `trip_headsign` as a direction field when present; and
+- supports an exact service date, applying `calendar.txt` date ranges and `calendar_dates.txt` additions/removals.
+
+The module exports a CSV dataset. It does **not** yet generate DOCX stickers or claim to solve every route's direction mapping. Those remain separate validation and presentation tasks.
+
+### Setup and run
+
+Use Python 3.11 or later and install Pandas:
+
+```bash
+python -m pip install pandas
+```
+
+Run an exact Route 211 match:
+
+```bash
+python src/gtfs_pipeline.py --feed backup/gtfs.zip --route 211 --match exact --output output/route_211_shared_stops.csv
+```
+
+To include route variants whose names begin with 211 (for example 211A), use `--match prefix`. To apply the service calendar for one date, add `--service-date YYYY-MM-DD`.
+
+The archive path must point to a GTFS ZIP containing `routes.txt`, `stops.txt`, `trips.txt` and `stop_times.txt`. Calendar files are optional for loading, but service labels or date filtering require the relevant calendar information.
+
+### Tests
+
+Run the unit tests from the repository root:
+
+```bash
+python -m pip install pandas
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions is configured to run these tests on pushes to the project branches and on pull requests.
+
 ## Running the historical scripts
 
-These scripts were developed as local experiments and may expect a GTFS archive named `gtfs.zip` in the working directory. Several scripts extract it into a directory named `gtfs_data`.
+The historical scripts remain available as development history. They may expect a GTFS archive named `gtfs.zip` in the working directory and may extract it into a directory named `gtfs_data`.
 
-Typical dependencies used across the repository include:
+Typical dependencies used across the historical scripts include:
 
 ```bash
 python -m pip install pandas python-docx
 ```
 
-Some scripts additionally use Tkinter (usually included with standard Python installations) or `gtfs_kit`.
-
-Run a script from the directory containing its expected input files. For example:
-
-```bash
-python bus10.py
-```
-
-The exact input assumptions and output locations vary by script. Review the selected script before running it. These historical scripts have not yet been standardised behind a single command-line interface.
+Some scripts additionally use Tkinter (usually included with standard Python installations) or `gtfs_kit`. Run a historical script only after checking its input assumptions and output location. Their workflows have not been standardised behind one command-line interface.
 
 ## Known limitations and validation work
 
