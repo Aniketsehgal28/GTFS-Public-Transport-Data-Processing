@@ -106,9 +106,19 @@ The current repository should be treated as an iterative prototype, not a fully 
 7. Add small, licensed sample data and representative output examples where redistribution is permitted.
 8. Document reproducible setup and execution after the maintained workflow is selected.
 
+## Data snapshot findings
+
+A review of the committed `backup/gtfs_data` tables found important reproducibility constraints:
+
+- The checked `routes.txt` contains two exact Route 211 route records, but its route short names include `186` and no exact `186A` match. The existing 186A sticker documents therefore cannot be assumed to have been generated from this exact checked-in feed snapshot.
+- The checked `calendar.txt` has 10 service records. Their `end_date` values range from 2025-06-30 to 2026-01-01. The checked `calendar_dates.txt` contains only its header. This snapshot is historical and does not establish a valid current timetable for December 2026.
+- The GTFS tables include `trip_headsign` in `trips.txt` and `stop_headsign` in `stop_times.txt`; these fields should be evaluated as direction signals rather than assuming terminal-name inference is always necessary.
+
+These findings mean that the checked-in feed should be treated as a historical development input, not a current source of passenger information. A reproducible validation needs the exact original feed snapshot used to create each set of stickers, with its source and capture date documented.
+
 ## Data and attribution
 
-GTFS feeds and generated timetable documents may be subject to source-specific terms, attribution requirements or redistribution restrictions. Check the original feed's source and licence before redistributing its archive or extracted data. Do not assume that generated timetable documents are automatically free of those restrictions.
+The route records in the checked-in feed refer to `visimarsrutai.lt`. GTFS feeds and generated timetable documents may be subject to source-specific terms, attribution requirements or redistribution restrictions. Check the original feed's source and licence before redistributing its archive or extracted data. Do not assume that generated timetable documents are automatically free of those restrictions.
 
 ## Scope of this repository
 
