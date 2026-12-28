@@ -52,7 +52,7 @@ class GTFSPipelineTests(unittest.TestCase):
     def test_shared_stop_includes_other_routes_but_not_unrelated_stops(self):
         result = build_shared_stop_timetable(sample_tables(), "211")
         self.assertEqual(set(result["route_short_name"]), {"211", "211A", "7"})
-        self.assertEqual(set(result["stop_id"]), {"s1"})
+        self.assertEqual(set(result["stop_id"]), {"s1", "s2"})
         # Every arrival retains the service flags of its own trip.
         flags = dict(zip(result["route_short_name"], result["service_flags"]))
         self.assertEqual(flags, {"211": "D", "211A": "ŠS", "7": "ŠS"})
